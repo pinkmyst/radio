@@ -1245,7 +1245,20 @@ body.bigview .bezel, body.bigview .bezel.pinned { z-index: 101; }
     }
     if (e.pointerType === 'mouse' || dragging) pointerToEye(e);
   });
+  // Tap the play triangle on the screen: pause the station, or tune back in live (2026-11-30, for the touch panel)
+  function togglePlayTap() {
+    const live = [mediaEl, plainEl].some(a => a && !a.paused);
+    if (live) {
+      playGen++;                           // a tune-in still connecting must not start the sound again after this
+      if (mediaEl) mediaEl.pause(); if (plainEl) plainEl.pause();
+      playing = false; musicUI(); stStatus('Paused. Tap the triangle again to tune back in.');
+    } else if (stCur) { stStatus('Tuning in…'); playStream(stCur); }   // fresh connection, so it resumes live
+  }
   screenEl.addEventListener('pointerdown', e => {
+    if (ZOOM.k <= 1.01) {
+      const [px, py] = screenPoint(e);
+      if (Math.hypot(px - LK.playX, py - LK.playY) < 16) { e.preventDefault(); togglePlayTap(); return; }
+    }
     const now = performance.now();
     if (now - lastTap < 320 && lastXY && Math.hypot(e.clientX - lastXY[0], e.clientY - lastXY[1]) < 30) {
       // double tap: zoom in 3x where you tapped, or back out
