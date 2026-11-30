@@ -1625,7 +1625,10 @@ body.bigview { overflow: hidden; }
     } catch (e) {
       if (gen !== playGen) return;
       // the stream doesn't allow analysis from a web page: still play it, with the demo EQ
+      // (the reason is shown at the end of the status line, to find out why on the Pi; 2026-11-30)
+      const why = [e && e.name, mediaEl.error && ('media error ' + mediaEl.error.code + (mediaEl.error.message ? ': ' + mediaEl.error.message : '')), actx && ('audio ' + actx.state)].filter(Boolean).join(', ');
       mediaEl.removeAttribute('src'); mediaEl.load();
+      setTimeout(() => { if (gen === playGen) $('stStatus').textContent += ` [Reason: ${why}]`; }, 1500);
       plainEl = plainEl || new Audio(); applyVol();
       plainEl.src = url; mode = 'demo'; playing = false; musicUI();
       try { await plainEl.play(); $('stStatus').textContent += ' This stream blocks analysis from web pages, so the EQ uses the demo animation (the real radio analyses all streams).'; }
